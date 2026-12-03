@@ -1,0 +1,24 @@
+{
+  "name": "fx-570ES 공학용 계산기",
+  "short_name": "fx-570ES",
+  "description": "Casio fx-570ES / PLUS 스타일 공학용 계산기 (오프라인 지원)",
+  "start_url": "./index.html?app",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1f2023",
+  "theme_color": "#1f2023",
+  "icons": [
+    {
+      "src": "icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

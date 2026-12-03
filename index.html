@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#1f2023">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="fx-570ES">
+  <title>fx-570ES 스타일 공학용 계산기</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="page">
+    <section class="calc" aria-label="공학용 계산기">
+      <header class="calc-head">
+        <div class="bezel">
+          <div class="lcd" id="lcd">
+            <div class="lcd-ind" id="lcd-ind"></div>
+            <div class="lcd-main" id="lcd-main"></div>
+          </div>
+        </div>
+      </header>
+
+      <div class="keys">
+        <div class="top-area">
+          <div class="top-left" id="top-left"></div>
+          <div class="pad" aria-label="REPLAY">
+            <button class="pad-btn up" data-key="UP" aria-label="위">▲</button>
+            <button class="pad-btn down" data-key="DOWN" aria-label="아래">▼</button>
+            <button class="pad-btn left" data-key="LEFT" aria-label="왼쪽">◀</button>
+            <button class="pad-btn right" data-key="RIGHT" aria-label="오른쪽">▶</button>
+            <span class="pad-label">REPLAY</span>
+          </div>
+          <div class="top-right" id="top-right"></div>
+        </div>
+        <div class="fn-grid" id="fn-grid"></div>
+        <div class="num-grid" id="num-grid"></div>
+      </div>
+    </section>
+
+    <aside class="help">
+      <h1>fx-570ES 스타일 공학용 계산기</h1>
+      <p class="lead">마우스로 키를 누르거나 키보드(숫자패드)로 조작합니다. 노란 글씨는 <b class="gold">SHIFT</b>, 빨간 글씨는 <b class="red">ALPHA</b>를 먼저 누른 뒤 해당 키를 누릅니다.</p>
+
+      <h2>키보드 단축키</h2>
+      <table class="kbd-table">
+        <tbody>
+          <tr><td><kbd>0</kbd>–<kbd>9</kbd> <kbd>.</kbd></td><td>숫자 (숫자패드 포함)</td></tr>
+          <tr><td><kbd>+</kbd> <kbd>-</kbd> <kbd>*</kbd> <kbd>/</kbd></td><td>사칙연산</td></tr>
+          <tr><td><kbd>Enter</kbd> <kbd>=</kbd></td><td>=</td></tr>
+          <tr><td><kbd>Backspace</kbd></td><td>DEL</td></tr>
+          <tr><td><kbd>Esc</kbd> <kbd>Delete</kbd></td><td>AC</td></tr>
+          <tr><td><kbd>Insert</kbd></td><td>INS (SHIFT DEL)</td></tr>
+          <tr><td>방향키</td><td>REPLAY 커서</td></tr>
+          <tr><td><kbd>F1</kbd> 또는 <kbd>Shift</kbd> 단독</td><td>SHIFT</td></tr>
+          <tr><td><kbd>F2</kbd> 또는 <kbd>Alt</kbd> 단독</td><td>ALPHA</td></tr>
+          <tr><td><kbd>F3</kbd> / <kbd>F4</kbd></td><td>MODE / ON</td></tr>
+          <tr><td><kbd>(</kbd> <kbd>)</kbd> <kbd>,</kbd> <kbd>%</kbd> <kbd>!</kbd></td><td>괄호, 쉼표, %, x!</td></tr>
+          <tr><td><kbd>^</kbd> <kbd>q</kbd> <kbd>r</kbd> <kbd>f</kbd></td><td>x<sup>■</sup>, x², √, 분수</td></tr>
+          <tr><td><kbd>s</kbd> <kbd>c</kbd> <kbd>t</kbd> <kbd>h</kbd></td><td>sin, cos, tan, hyp</td></tr>
+          <tr><td><kbd>l</kbd> <kbd>n</kbd> <kbd>e</kbd> <kbd>p</kbd></td><td>log, ln, ×10<sup>x</sup>, π</td></tr>
+          <tr><td><kbd>a</kbd> <kbd>d</kbd> <kbd>g</kbd> <kbd>o</kbd></td><td>Ans, S⇔D, ENG, °′″</td></tr>
+          <tr><td><kbd>x</kbd> <kbd>y</kbd> <kbd>m</kbd> / <kbd>A</kbd>–<kbd>F</kbd></td><td>변수 X, Y, M / A–F</td></tr>
+          <tr><td><kbd>k</kbd> / <kbd>K</kbd></td><td>CALC / SOLVE</td></tr>
+          <tr><td><kbd>Q</kbd> / <kbd>R</kbd> / <kbd>P</kbd></td><td>FACT / RanInt# / PreAns</td></tr>
+        </tbody>
+      </table>
+
+      <details>
+        <summary>MODE / SETUP 요약</summary>
+        <ul>
+          <li><b>MODE</b>: 1 COMP · 2 CMPLX · 3 STAT · 4 BASE-N · 5 EQN · 6 MATRIX · 7 TABLE · 8 VECTOR</li>
+          <li><b>SHIFT MODE (SETUP)</b>: MthIO(MathO/LineO)/LineIO, Deg/Rad/Gra, Fix/Sci/Norm, ▼ ab/c·d/c, CMPLX 표시, STAT 빈도, TABLE(f(x)/f(x),g(x)), Disp, 명암</li>
+          <li><b>SHIFT 1</b> STAT 메뉴 · <b>SHIFT 2</b> CMPLX · <b>SHIFT 3</b> BASE · <b>SHIFT 4</b> MATRIX · <b>SHIFT 5</b> VECTOR</li>
+          <li><b>SHIFT 7</b> CONST(01–40) · <b>SHIFT 8</b> CONV(01–40) · <b>SHIFT 9</b> CLR</li>
+          <li><b>CALC</b> 변수 대입 계산 · <b>SHIFT CALC</b> SOLVE(뉴턴법) · <b>ALPHA CALC</b> '=' · <b>ALPHA ∫</b> ':' (다중 문장)</li>
+          <li><b>PLUS 보완 기능</b>: 변수 <b>A–F·X·Y·M</b>(9개) · <b>SHIFT °′″</b> 소인수분해(FACT) · <b>ALPHA .</b> 정수 난수(RanInt#) · <b>ALPHA Ans</b> 이전 답(PreAns)</li>
+        </ul>
+      </details>
+      <details>
+        <summary>과학 상수 (SHIFT 7)</summary>
+        <ol class="ref-list" id="const-list"></ol>
+      </details>
+      <details>
+        <summary>단위 변환 (SHIFT 8)</summary>
+        <ol class="ref-list" id="conv-list"></ol>
+      </details>
+    </aside>
+  </main>
+
+  <script src="js/complex.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/tokens.js"></script>
+  <script src="js/parser.js"></script>
+  <script src="js/linalg.js"></script>
+  <script src="js/evaluator.js"></script>
+  <script src="js/numfmt.js"></script>
+  <script src="js/surd.js"></script>
+  <script src="js/solver.js"></script>
+  <script src="js/editor.js"></script>
+  <script src="js/keymap.js"></script>
+  <script src="js/calc.js"></script>
+  <script src="js/menus.js"></script>
+  <script src="js/calcsolve.js"></script>
+  <script src="js/modes.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
