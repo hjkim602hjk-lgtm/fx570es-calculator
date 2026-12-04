@@ -191,12 +191,36 @@
       else this.overwrite = !this.overwrite;
     }
 
+    /** LCD 터치/클릭 좌표(pathStr: "at:ri/...", idx)로 커서 직접 이동 */
+    setCursorPath(pathStr, idx) {
+      let row = this.root;
+      const newPath = [];
+      if (pathStr) {
+        const segs = pathStr.split('/');
+        for (const seg of segs) {
+          const [atStr, riStr] = seg.split(':');
+          const at = Number(atStr);
+          const ri = Number(riStr);
+          if (!Number.isInteger(at) || !Number.isInteger(ri)) return false;
+          const node = row[at];
+          if (!isNode(node) || !node.r || ri < 0 || ri >= node.r.length) return false;
+          newPath.push({ node, ri, at });
+          row = node.r[ri];
+        }
+      }
+      this.path = newPath;
+      this.idx = Math.max(0, Math.min(row.length, Number.isInteger(idx) ? idx : row.length));
+      this.wrapNext = false;
+      return true;
+    }
+
     html(showCursor, extra) {
       return renderRow(this.root, {
         cursor: showCursor ? { row: this.row, idx: this.idx, ow: this.overwrite, low: this.isLow() } : null,
         math: this.math,
         comma: !!(extra && extra.comma),
         top: true,
+        p: '',
       });
     }
   }
@@ -216,20 +240,28 @@
   function renderRow(row, opts) {
     const cur = opts.cursor && opts.cursor.row === row ? opts.cursor : null;
     const curHtml = cur ? `<span class="cur${cur.ow ? ' ow' : ''}${cur.low ? ' low' : ''}"></span>` : '';
+    const p = opts.p || '';
+    const track = !opts.literal;
     if (row.length === 0 && !opts.top) {
-      return `<span class="ph">${curHtml}</span>`;
+      return `<span class="ph"${track ? ` data-empty="${p}"` : ''}>${curHtml}</span>`;
     }
     let out = '';
     row.forEach((el, i) => {
       if (cur && cur.idx === i) out += curHtml;
-      out += isNode(el) ? renderNode(el, { ...opts, top: false }) : `<span class="tk">${tokenText(el, opts)}</span>`;
+      if (isNode(el)) {
+        out += renderNode(el, { ...opts, top: false, p, at: i });
+      } else {
+        out += `<span class="tk"${track ? ` data-pos="${p}|${i}"` : ''}>${tokenText(el, opts)}</span>`;
+      }
     });
     if (cur && cur.idx >= row.length) out += curHtml;
-    return opts.top ? `<span class="row">${out}</span>` : out;
+    const rowAttr = track ? ` data-row="${p}"` : '';
+    return opts.top ? `<span class="row"${rowAttr}>${out}</span>` : (track ? `<span class="m-slot"${rowAttr}>${out}</span>` : out);
   }
 
   function renderNode(n, opts) {
-    const r = (i) => renderRow(n.r[i], opts);
+    const childPath = (ri) => (opts.p ? `${opts.p}/${opts.at}:${ri}` : `${opts.at}:${ri}`);
+    const r = (i) => renderRow(n.r[i], { ...opts, p: childPath(i) });
     switch (n.t) {
       case 'frac': return `<span class="m-frac"><span class="m-num">${r(0)}</span><span class="m-den">${r(1)}</span></span>`;
       case 'mixed': return `<span class="m-mixed">${r(0)}<span class="m-frac m-small"><span class="m-num">${r(1)}</span><span class="m-den">${r(2)}</span></span></span>`;

@@ -159,7 +159,7 @@
 
   proto.view_menu = function viewMenu() {
     const s = this.scr;
-    const items = s.pages[s.page].map((it, i) => `<span class="mi">${i + 1}:${esc(it.label)}</span>`).join('');
+    const items = s.pages[s.page].map((it, i) => `<span class="mi" data-mi="${i + 1}">${i + 1}:${esc(it.label)}</span>`).join('');
     const title = s.title ? `<div class="menu-title">${esc(s.title)}</div>` : '';
     return `${title}<div class="menu cols${s.cols}">${items}</div>`;
   };

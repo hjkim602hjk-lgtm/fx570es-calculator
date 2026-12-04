@@ -448,3 +448,25 @@ test('SOLVE 실행 시 PreAns 갱신, 표 편집기 CONST 취소 시 빈 입력 
   assert.equal(c.scr.type, 'grid');
   assert.equal(c.scr.input, null);
 });
+
+test('LCD 터치 커서 이동: 분수 내부·결과 화면 편집·표 셀 직접 선택', () => {
+  const { c, press } = session();
+  // 1/2 + 3 입력 후 분자(0:0) 앞뒤·분모(0:1)로 직접 이동
+  press('FRAC 1 DOWN 2 RIGHT ADD 3');
+  assert.match(c.view().html, /data-pos="0:0\|0"/);
+  assert.match(c.view().html, /data-pos="0:1\|0"/);
+  assert.equal(c.placeCursor('0:1', 1), true);
+  press('5'); // 분모 2 -> 25
+  assert.equal(c.placeCursor('', 3), true);
+  press('EQ'); // 1/25 + 3 = 76/25
+  assert.match(text(c.view().html), /76 25$/);
+  // 결과 화면에서 수식 터치 시 편집 모드 진입 + 커서 이동
+  assert.equal(c.placeCursor('0:0', 1), true);
+  assert.equal(c.scr.showResult, false);
+  press('0 EQ'); // 10/25 + 3 = 17/5
+  assert.match(text(c.view().html), /17 5$/);
+  // 표 셀 직접 선택
+  press('MODE 5 3');
+  assert.equal(c.selectGridCell(0, 2), true);
+  assert.deepEqual(c.scr.cur, { r: 0, c: 2 });
+});

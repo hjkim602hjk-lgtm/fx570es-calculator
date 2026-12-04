@@ -65,6 +65,19 @@
     if (r >= s.top + vis) s.top = r - vis + 1;
   };
 
+  /** LCD 표 셀 직접 터치/클릭 선택 */
+  proto.selectGridCell = function selectGridCell(r, c) {
+    const s = this.scr;
+    if (!this.on || s.type !== 'grid') return false;
+    if (s.input) this.gridCommit();
+    const rows = s.g.rows();
+    const cols = s.g.cols().length;
+    if (r < 0 || r >= rows || c < 0 || c >= cols) return false;
+    s.cur = { r, c };
+    s.exact = false;
+    return true;
+  };
+
   proto.gridAdvance = function gridAdvance() {
     const s = this.scr;
     const cols = s.g.cols().length;
@@ -192,7 +205,7 @@
       if (g.rowNum) html += `<td class="rn">${r + 1}</td>`;
       cols.forEach((_, c) => {
         const sel = r === s.cur.r && c === s.cur.c ? ' class="sel"' : '';
-        html += `<td${sel}>${esc(shortNum(g.get(r, c)))}</td>`;
+        html += `<td${sel} data-cell="${r},${c}">${esc(shortNum(g.get(r, c)))}</td>`;
       });
       html += '</tr>';
     }

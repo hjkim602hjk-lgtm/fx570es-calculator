@@ -755,6 +755,26 @@
       return ed.html(cursor, { comma: this.setup.fmt.comma });
     }
 
+    /** LCD 터치/클릭으로 커서 위치 직접 이동 */
+    placeCursor(pathStr, idx) {
+      if (!this.on) return false;
+      const s = this.scr;
+      if (s.type === 'edit') {
+        if (s.showResult) this.beginEdit('end');
+        return this.ed.setCursorPath(pathStr, idx);
+      }
+      if (s.type === 'tablef' || s.type === 'tableg') {
+        return this.ed.setCursorPath(pathStr, idx);
+      }
+      if (s.type === 'prompt') {
+        return s.ed.setCursorPath(pathStr, idx);
+      }
+      if (s.type === 'grid' && s.input) {
+        return s.input.setCursorPath(pathStr, idx);
+      }
+      return false;
+    }
+
     view_edit() {
       const s = this.scr;
       const baseTag = this.mode === 'BASE' ? `<span class="base-tag">${BASE_LABEL[this.base]}</span>` : '';

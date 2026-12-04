@@ -165,6 +165,64 @@
     }
   }
 
+  /** LCD 화면 터치/클릭: 수식 커서 직접 이동, 메뉴 항목 선택, 표 셀 선택 */
+  function onLcdClick(e) {
+    if (!calc.on) return;
+    restartIdleTimer();
+    const mi = e.target.closest('[data-mi]');
+    if (mi) {
+      press(mi.dataset.mi);
+      return;
+    }
+    const cell = e.target.closest('[data-cell]');
+    if (cell) {
+      const [r, c] = cell.dataset.cell.split(',').map(Number);
+      if (calc.selectGridCell(r, c)) {
+        FX.storage.save(calc);
+        render();
+      }
+      return;
+    }
+    const line = e.target.closest('.ln-in');
+    if (!line) return;
+    const ph = e.target.closest('[data-empty]');
+    if (ph) {
+      if (calc.placeCursor(ph.dataset.empty, 0)) render();
+      return;
+    }
+    const tok = e.target.closest('[data-pos]');
+    if (tok) {
+      const [p, iStr] = tok.dataset.pos.split('|');
+      const rect = tok.getBoundingClientRect();
+      const idx = Number(iStr) + (e.clientX >= rect.left + rect.width / 2 ? 1 : 0);
+      if (calc.placeCursor(p, idx)) render();
+      return;
+    }
+    const rowEl = e.target.closest('[data-row]') || line.querySelector('[data-row=""]');
+    if (!rowEl) return;
+    const p = rowEl.dataset.row;
+    const x = e.clientX;
+    const rr = rowEl.getBoundingClientRect();
+    if (x <= rr.left + 4) { if (calc.placeCursor(p, 0)) render(); return; }
+    if (x >= rr.right - 4) { if (calc.placeCursor(p, 999)) render(); return; }
+    const toks = Array.from(rowEl.querySelectorAll(':scope > [data-pos]'));
+    if (!toks.length) {
+      if (calc.placeCursor(p, 999)) render();
+      return;
+    }
+    let bestIdx = Number(toks[toks.length - 1].dataset.pos.split('|')[1]) + 1;
+    let bestDist = Infinity;
+    toks.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      const i = Number(el.dataset.pos.split('|')[1]);
+      const dLeft = Math.abs(x - r.left);
+      if (dLeft < bestDist) { bestDist = dLeft; bestIdx = i; }
+      const dRight = Math.abs(x - r.right);
+      if (dRight < bestDist) { bestDist = dRight; bestIdx = i + 1; }
+    });
+    if (calc.placeCursor(p, bestIdx)) render();
+  }
+
   function init() {
     // exe 창(?app) 또는 iPhone 홈 화면 앱(standalone)에서는 계산기만 보여준다
     const isApp = new URLSearchParams(location.search).has('app');
@@ -186,6 +244,7 @@
       press(btn.dataset.key);
       btn.blur();
     });
+    $('lcd-main').addEventListener('click', onLcdClick);
     document.addEventListener('keydown', onKeyDown);
     document.addEventListener('keyup', onKeyUp);
     window.addEventListener('resize', fitMobileViewport);
