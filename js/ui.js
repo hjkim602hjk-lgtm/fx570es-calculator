@@ -137,11 +137,25 @@
     if (Math.abs(window.outerWidth - w) > 2 || Math.abs(window.outerHeight - h) > 2) window.resizeTo(w, h);
   }
 
+  const FILL_KEY = 'fx570es.fill.v1';
+
+  function applyFillMode(on) {
+    document.documentElement.classList.toggle('fill-mode', !!on);
+    const btn = $('fill-toggle');
+    if (btn) {
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.textContent = on ? '❐ 기본크기' : '⛶ 꽉찬화면';
+    }
+    try { localStorage.setItem(FILL_KEY, on ? '1' : '0'); } catch (e) { /* ignore */ }
+    fitMobileViewport();
+  }
+
   /** 모바일(iPhone 등) 화면 폭·높이에 계산기를 딱 맞게 축소 */
   function fitMobileViewport() {
     const calcEl = document.querySelector('.calc');
     if (!calcEl) return;
-    if (window.innerWidth > 520 && !document.documentElement.classList.contains('ios-standalone')) {
+    if (document.documentElement.classList.contains('fill-mode')
+      || (window.innerWidth > 520 && !document.documentElement.classList.contains('ios-standalone'))) {
       calcEl.style.transform = '';
       calcEl.style.marginBottom = '';
       return;
@@ -244,6 +258,16 @@
       press(btn.dataset.key);
       btn.blur();
     });
+    const fillBtn = $('fill-toggle');
+    if (fillBtn) {
+      fillBtn.addEventListener('click', () => {
+        applyFillMode(!document.documentElement.classList.contains('fill-mode'));
+        fillBtn.blur();
+      });
+    }
+    try {
+      if (localStorage.getItem(FILL_KEY) === '1') applyFillMode(true);
+    } catch (e) { /* ignore */ }
     $('lcd-main').addEventListener('click', onLcdClick);
     document.addEventListener('keydown', onKeyDown);
     document.addEventListener('keyup', onKeyUp);

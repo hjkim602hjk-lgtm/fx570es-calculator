@@ -1,5 +1,5 @@
 /* 오프라인 실행용 Service Worker (iPhone 홈 화면 PWA 지원) */
-const CACHE = 'fx570es-v3';
+const CACHE = 'fx570es-v4';
 const ASSETS = [
   './',
   './index.html',
