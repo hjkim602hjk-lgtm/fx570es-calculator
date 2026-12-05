@@ -259,15 +259,17 @@
     return opts.top ? `<span class="row"${rowAttr}>${out}</span>` : (track ? `<span class="m-slot"${rowAttr}>${out}</span>` : out);
   }
 
+  const RAD_HTML = '<span class="m-rad"><span class="m-rad-t">√</span><svg class="m-rad-svg" viewBox="0 0 12 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0.5 14 L3 13 L6 22.6 L11.9 0.35" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter" vector-effect="non-scaling-stroke"/></svg></span>';
+
   function renderNode(n, opts) {
     const childPath = (ri) => (opts.p ? `${opts.p}/${opts.at}:${ri}` : `${opts.at}:${ri}`);
     const r = (i) => renderRow(n.r[i], { ...opts, p: childPath(i) });
     switch (n.t) {
       case 'frac': return `<span class="m-frac"><span class="m-num">${r(0)}</span><span class="m-den">${r(1)}</span></span>`;
       case 'mixed': return `<span class="m-mixed">${r(0)}<span class="m-frac m-small"><span class="m-num">${r(1)}</span><span class="m-den">${r(2)}</span></span></span>`;
-      case 'sqrt': return `<span class="m-sqrt"><span class="m-rad">√</span><span class="m-body">${r(0)}</span></span>`;
-      case 'cbrt': return `<span class="m-sqrt"><span class="m-idx"><span class="tk">3</span></span><span class="m-rad">√</span><span class="m-body">${r(0)}</span></span>`;
-      case 'root': return `<span class="m-sqrt"><span class="m-idx">${r(0)}</span><span class="m-rad">√</span><span class="m-body">${r(1)}</span></span>`;
+      case 'sqrt': return `<span class="m-sqrt">${RAD_HTML}<span class="m-body">${r(0)}</span></span>`;
+      case 'cbrt': return `<span class="m-sqrt"><span class="m-idx"><span class="tk">3</span></span>${RAD_HTML}<span class="m-body">${r(0)}</span></span>`;
+      case 'root': return `<span class="m-sqrt"><span class="m-idx">${r(0)}</span>${RAD_HTML}<span class="m-body">${r(1)}</span></span>`;
       case 'pow': return `<span class="m-sup">${r(0)}</span>`;
       case 'tenpow': return `<span class="tk">10</span><span class="m-sup">${r(0)}</span>`;
       case 'epow': return `<span class="tk">e</span><span class="m-sup">${r(0)}</span>`;

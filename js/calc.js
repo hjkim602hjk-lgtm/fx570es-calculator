@@ -19,7 +19,7 @@
   const MODE_NAMES = { COMP: 'COMP', CMPLX: 'CMPLX', STAT: 'STAT', BASE: 'BASE-N', EQN: 'EQN', MATRIX: 'MATRIX', TABLE: 'TABLE', VECTOR: 'VECTOR' };
   const BASE_LABEL = { 10: 'Dec', 16: 'Hex', 2: 'Bin', 8: 'Oct' };
   const MAX_HISTORY = 30;
-  const LINEAR_MODES = ['STAT', 'BASE', 'MATRIX', 'VECTOR'];
+  const LINEAR_MODES = ['BASE'];
   const HISTORY_MODES = ['COMP', 'CMPLX', 'BASE'];
   const HYP_SCREENS = ['edit', 'tablef', 'tableg', 'grid', 'prompt'];
 
@@ -77,7 +77,7 @@
       this.preAns = X.ZERO;
     }
 
-    /** 자연표시 입력 여부: STAT·BASE-N·MATRIX·VECTOR 모드는 MthIO 설정이어도 선형 입력 (매뉴얼) */
+    /** 자연표시 입력 여부: BASE-N 모드는 MthIO 설정이어도 선형 입력 */
     mathIn() {
       return this.setup.math && !LINEAR_MODES.includes(this.mode);
     }

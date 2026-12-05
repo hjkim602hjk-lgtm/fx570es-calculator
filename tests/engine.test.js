@@ -129,6 +129,27 @@ test('행렬·벡터', () => {
   const cr = calc(['VctA', '×', 'VctB'], { vcts });
   near(cr.v[2].re, 1);
   near(FX.evaluator.real(calc(['VctA', '•', 'VctB'], { vcts })), 0);
+
+  // 5×5 행렬식·역행렬·전치 및 4×5 × 5×3 곱셈
+  const m5 = m([
+    [2, 1, 0, 0, 0],
+    [0, 3, 1, 0, 0],
+    [0, 0, 4, 1, 0],
+    [0, 0, 0, 5, 1],
+    [1, 0, 0, 0, 2],
+  ]);
+  const inv5 = calc(['MatA', '⁻¹'], { mats: { MatA: m5 } });
+  near(FX.evaluator.real(calc(['det(', 'MatA', ')'], { mats: { MatA: m5 } })), 241);
+  const prod5 = L.matMul(m5, inv5);
+  for (let i = 0; i < 5; i++) {
+    for (let j = 0; j < 5; j++) near(prod5.m[i][j].re, i === j ? 1 : 0, 1e-12);
+  }
+  const tr5 = L.transpose(m5);
+  assert.equal(tr5.m[0][4].re, 1);
+  assert.equal(tr5.m[4][0].re, 0);
+  const a45 = m(Array.from({ length: 4 }, (_, i) => Array.from({ length: 5 }, (_, j) => i + j)));
+  const b53 = m(Array.from({ length: 5 }, (_, i) => Array.from({ length: 3 }, (_, j) => i * 2 + j)));
+  assert.deepEqual(L.dims(L.matMul(a45, b53)), [4, 3]);
 });
 
 test('결과 자연표시 판정', () => {

@@ -138,7 +138,7 @@ body {
   line-height: 1.25;
 }
 .ln-in { min-height: 36px; display: flex; align-items: center; cursor: text; }
-.ln-in.math { min-height: 76px; }
+.ln-in.math { min-height: 76px; padding: 2px 0; }
 .ln-out {
   display: flex;
   justify-content: flex-end;
@@ -147,6 +147,7 @@ body {
   min-height: 48px;
   gap: 2px;
 }
+.ln-out .m-frac { font-size: .74em; }
 .ln-label { font-size: 21px; }
 
 .base-tag { margin-right: auto; font-size: 16px; align-self: flex-end; }
@@ -169,33 +170,37 @@ body {
 @keyframes blink { 50% { opacity: 0; } }
 
 .ph {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-width: .62em;
-  height: .9em;
+  height: .95em;
   border: 1px dotted currentColor;
   vertical-align: middle;
-  text-align: center;
 }
-.ph .cur { margin: 0; }
+.ph .cur { margin: 0; height: .75em; }
 
 /* 자연표시 구조 */
 .m-frac {
   display: inline-flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   vertical-align: middle;
   margin: 0 2px;
   font-size: .82em;
+  line-height: 1.15;
 }
-.m-frac > .m-num { padding: 0 2px 1px; border-bottom: 1.5px solid currentColor; }
-.m-frac > .m-den { padding: 1px 2px 0; }
+.m-frac > .m-num { padding: 0 3px 2px; border-bottom: 1.5px solid currentColor; text-align: center; }
+.m-frac > .m-den { padding: 2px 3px 0; text-align: center; }
 .m-frac.m-small { font-size: .7em; }
-.m-mixed { display: inline-flex; align-items: center; }
+.m-mixed { display: inline-flex; align-items: center; vertical-align: middle; }
 
-.m-sqrt { display: inline-flex; align-items: stretch; vertical-align: middle; }
-.m-rad { font-size: 1.1em; line-height: 1; transform: scaleY(1.15); align-self: center; }
-.m-body { border-top: 1.5px solid currentColor; padding: 1px 1px 0 2px; }
-.m-idx { font-size: .6em; align-self: flex-start; margin-right: -2px; }
+.m-sqrt { display: inline-flex; align-items: stretch; vertical-align: middle; margin: 0 1px; }
+.m-rad { position: relative; display: inline-flex; align-items: stretch; width: .55em; flex: none; }
+.m-rad-t { position: absolute; width: 0; height: 0; overflow: hidden; opacity: 0; pointer-events: none; }
+.m-rad-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.m-body { border-top: 1.5px solid currentColor; padding: 2px 2px 0 2px; }
+.m-idx { font-size: .6em; align-self: flex-start; margin-right: -2px; line-height: 1; }
 
 .m-sup { font-size: .68em; vertical-align: .62em; line-height: 1; }
 .m-sub { font-size: .68em; vertical-align: -.35em; line-height: 1; }
@@ -228,7 +233,8 @@ body {
 .err-title { font-size: 25px; font-weight: 700; }
 
 /* 표 편집기 */
-.grid-wrap { overflow: hidden; }
+.grid-wrap { min-height: 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
+.grid-wrap::-webkit-scrollbar { display: none; }
 .grid-title { font-size: 15px; line-height: 1.2; margin-bottom: 2px; }
 table.grid { border-collapse: collapse; font-size: 17px; line-height: 1.3; width: 100%; table-layout: fixed; }
 table.grid th { font-weight: 700; text-align: center; border-bottom: 1px solid currentColor; }
@@ -239,6 +245,9 @@ table.grid.bracket { border-left: 2px solid currentColor; border-right: 2px soli
 .grid-out { min-height: 32px; font-size: 24px; }
 .grid-in { min-height: 32px; font-size: 21px; }
 .grid-in.math { min-height: 32px; }
+table.grid.mat-lg { font-size: 14px; line-height: 1.25; }
+table.grid.mat-lg td { padding: 1px 2px; }
+.grid-in .m-frac, .grid-out .m-frac { font-size: .72em; }
 
 /* ---------------- 키 영역 ---------------- */
 .keys { margin-top: 14px; }
@@ -453,8 +462,8 @@ details ul { padding-left: 18px; margin: 8px 0; }
   flex-direction: column;
 }
 .fill-mode .calc-head {
-  flex: 0 0 25dvh;
-  min-height: 148px;
+  flex: 0 0 26dvh;
+  min-height: 176px;
   max-height: 240px;
   display: flex;
   flex-direction: column;
@@ -471,8 +480,19 @@ details ul { padding-left: 18px; margin: 8px 0; }
 .fill-mode .lcd {
   flex: 1;
   height: auto;
+  min-width: 0;
   padding: 5px 8px 6px;
 }
+.fill-mode .lcd-main { font-size: clamp(18px, 5vw, 25px); min-width: 0; }
+.fill-mode .ln-in { min-height: 24px; flex: 1 1 auto; }
+.fill-mode .ln-in.math { min-height: 44px; }
+.fill-mode .ln-out { min-height: 30px; font-size: clamp(22px, 7vw, 35px); flex-shrink: 0; }
+.fill-mode .grid-title { font-size: 12px; margin-bottom: 1px; }
+.fill-mode table.grid { font-size: 14px; line-height: 1.2; }
+.fill-mode table.grid.mat-lg { font-size: 12px; line-height: 1.15; }
+.fill-mode table.grid.mat-lg td { padding: 0 2px; }
+.fill-mode .grid-out, .fill-mode .grid-in, .fill-mode .grid-in.math { min-height: 24px; font-size: 17px; }
+.fill-mode .grid-out .m-frac, .fill-mode .grid-in .m-frac { font-size: .65em; }
 .fill-mode .keys {
   flex: 1;
   min-height: 0;

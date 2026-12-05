@@ -75,7 +75,10 @@
         for (let j = 0; j < 2 * r; j++) m[k][j] -= f * m[i][j];
       }
     }
-    return fromNums(m.map((row) => row.slice(r)));
+    const out = m.map((row) => row.slice(r));
+    const maxAbs = Math.max(0, ...out.flat().map(Math.abs));
+    const eps = maxAbs * 1e-12;
+    return fromNums(out.map((row) => row.map((x) => (Math.abs(x) <= eps ? 0 : x))));
   }
 
   const transpose = (a) => mat(a.m[0].map((_, j) => a.m.map((row) => row[j])));

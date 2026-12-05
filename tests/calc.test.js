@@ -78,7 +78,7 @@ test('STAT 회귀와 통계량', () => {
 
 test('MATRIX 행렬식과 역행렬', () => {
   const { c, press } = session();
-  press('MODE 6 AC SHIFT 4 1 1 5 2 EQ 0 EQ 0 EQ 4 EQ AC');
+  press('MODE 6 AC SHIFT 4 1 1 2 2 2 EQ 0 EQ 0 EQ 4 EQ AC');
   assert.match(press('SHIFT 4 7 SHIFT 4 3 RP EQ'), /8$/);
   press('AC SHIFT 4 3 INV EQ');
   assert.equal(c.scr.type, 'grid');
@@ -128,14 +128,14 @@ test('CLR All 은 메모리를 지운다', () => {
 
 test('행렬 결과 뒤 REPLAY 는 오류 없이 동작', () => {
   const { c, press } = session();
-  press('MODE 6 AC SHIFT 4 1 1 5 1 EQ 2 EQ 3 EQ 4 EQ AC SHIFT 4 3 ADD SHIFT 4 3 EQ AC');
+  press('MODE 6 AC SHIFT 4 1 1 2 2 1 EQ 2 EQ 3 EQ 4 EQ AC SHIFT 4 3 ADD SHIFT 4 3 EQ AC');
   assert.doesNotThrow(() => press('UP'));
   assert.equal(c.scr.type, 'edit');
 });
 
 test('행렬 결과 화면에서 메뉴 삽입은 새 식으로 시작', () => {
   const { c, press } = session();
-  press('MODE 6 AC SHIFT 4 1 1 5 1 EQ 2 EQ 3 EQ 4 EQ AC SHIFT 4 3 MUL SHIFT 4 3 EQ');
+  press('MODE 6 AC SHIFT 4 1 1 2 2 1 EQ 2 EQ 3 EQ 4 EQ AC SHIFT 4 3 MUL SHIFT 4 3 EQ');
   press('SHIFT 4 3');
   assert.deepEqual(c.ed.root, ['MatA']);
 });
@@ -168,7 +168,7 @@ test('연립방정식 해는 √ 형태 없이, 이차방정식은 √ 형태로
 
 test('행렬·벡터 복사: STO 후 A/B/C', () => {
   const { c, press } = session();
-  press('MODE 6 AC SHIFT 4 1 1 5 1 EQ 2 EQ 3 EQ 4 EQ SHIFT RCL DMS');
+  press('MODE 6 AC SHIFT 4 1 1 2 2 1 EQ 2 EQ 3 EQ 4 EQ SHIFT RCL DMS');
   assert.equal(c.scr.g.title, 'MatB');
   assert.equal(c.mats.MatB.m[1][1].re, 4);
   press('AC SHIFT 4 3 MUL 2 EQ SHIFT RCL HYP');
@@ -199,16 +199,26 @@ test('입력은 99바이트까지, 10바이트 이하 남으면 ■ 커서', () 
   assert.equal(c.ed.bytes(), 99);
 });
 
-test('MATRIX·VECTOR 모드는 선형 입력이라 Abs( ) 와 벡터 사잇각 계산 가능', () => {
-  const { press } = session();
+test('VECTOR·MATRIX 모드에서도 자연표시 분수와 벡터 사잇각 계산 가능', () => {
+  const { c, press } = session();
   press('MODE 8 AC SHIFT 5 1 1 2 1 EQ 2 EQ AC SHIFT 5 2 2 2 3 EQ 4 EQ AC SHIFT MODE 6 3');
-  const out = press('SHIFT COS LP SHIFT 5 3 SHIFT 5 7 SHIFT 5 4 RP DIV LP SHIFT HYP SHIFT 5 3 RP SHIFT HYP SHIFT 5 4 RP RP EQ');
+  const out = press('SHIFT COS FRAC SHIFT 5 3 SHIFT 5 7 SHIFT 5 4 DOWN SHIFT HYP SHIFT 5 3 RIGHT SHIFT HYP SHIFT 5 4 RIGHT RIGHT RP EQ');
   assert.match(out, /10\.305$/);
+  const html = c.view().html;
+  assert.match(html, /class="m-frac"/);
+  assert.doesNotMatch(html, /⌟/);
 });
 
-test('STAT 모드는 MthIO 설정이어도 Math 표시가 꺼진다', () => {
+test('STAT·MATRIX·VECTOR 는 Math 표시가 켜지고 BASE-N 만 선형 입력', () => {
   const { c } = session();
   c.press('MODE'); c.press('3'); c.press('1');
+  assert.equal(c.mathIO(), true);
+  assert.equal(c.indicators().Math, true);
+  c.press('MODE'); c.press('6');
+  assert.equal(c.mathIO(), true);
+  c.press('MODE'); c.press('8');
+  assert.equal(c.mathIO(), true);
+  c.press('MODE'); c.press('4');
   assert.equal(c.mathIO(), false);
   assert.equal(c.indicators().Math, false);
 });
@@ -418,11 +428,12 @@ test('CMPLX: arg(0) 은 Math ERROR, 극형식 0 은 0 으로 표시', () => {
 });
 
 test('MatAns 표에서 S⇔D 로 분수/소수 전환', () => {
-  const { press } = session();
-  press('MODE 6 AC SHIFT 4 1 1 5 1 EQ 2 EQ 3 EQ 4 EQ AC SHIFT 4 3 INV EQ');
-  // (1,0) 셀 = 1.5 -> S⇔D 누르면 3⌟2
+  const { c, press } = session();
+  press('MODE 6 AC SHIFT 4 1 1 2 2 1 EQ 2 EQ 3 EQ 4 EQ AC SHIFT 4 3 INV EQ');
+  // (1,0) 셀 = 1.5 -> S⇔D 누르면 자연표시 3/2
   press('DOWN');
-  assert.match(press('SD'), /3⌟2$/);
+  assert.match(press('SD'), /3 2$/);
+  assert.match(c.view().html, /class="m-frac"/);
   assert.match(press('SD'), /1\.5$/);
 });
 
@@ -469,4 +480,38 @@ test('LCD 터치 커서 이동: 분수 내부·결과 화면 편집·표 셀 직
   press('MODE 5 3');
   assert.equal(c.selectGridCell(0, 2), true);
   assert.deepEqual(c.scr.cur, { r: 0, c: 2 });
+});
+
+test('arccos(cos⁻¹) 에 분수 입력 및 근호 분수 렌더링', () => {
+  const { c, press } = session();
+  assert.match(press('SHIFT COS FRAC 1 DOWN 2 RIGHT RP EQ'), /60$/);
+  press('AC SHIFT MODE 4'); // Rad
+  assert.match(press('SHIFT COS FRAC 1 DOWN 2 RIGHT RP EQ'), /π 3$/);
+  press('AC SHIFT MODE 3'); // Deg
+  assert.match(press('SHIFT COS FRAC 1 DOWN SQRT 2 RIGHT RIGHT RP EQ'), /45$/);
+  assert.match(press('AC SHIFT COS SQRT FRAC 1 DOWN 2 RIGHT RIGHT RP EQ'), /45$/);
+  const html = c.view().html;
+  assert.match(html, /class="m-frac"/);
+  assert.match(html, /class="m-rad"[^>]*>.*√/);
+});
+
+test('MATRIX 5×5 생성, 분수 셀 입력, 행렬식·역행렬', () => {
+  const { c, press } = session();
+  press('MODE 6 1 5 5');
+  assert.equal(c.scr.type, 'grid');
+  assert.deepEqual(FX.linalg.dims(c.mats.MatA), [5, 5]);
+  // 대각 원소 [2, 1, 1, 1, 3] 및 (0,1)에 분수 1/2 입력
+  press('2 EQ FRAC 1 DOWN 2 EQ');
+  assert.equal(c.mats.MatA.m[0][1].re, 0.5);
+  press('0 EQ 0 EQ 0 EQ');
+  press('0 EQ 1 EQ 0 EQ 0 EQ 0 EQ');
+  press('0 EQ 0 EQ 1 EQ 0 EQ 0 EQ');
+  press('0 EQ 0 EQ 0 EQ 1 EQ 0 EQ');
+  press('0 EQ 0 EQ 0 EQ 0 EQ 3 EQ AC');
+  assert.match(press('SHIFT 4 7 SHIFT 4 3 RP EQ'), /6$/);
+  press('AC SHIFT 4 3 INV EQ');
+  assert.equal(c.scr.type, 'grid');
+  assert.deepEqual(FX.linalg.dims(c.mats.MatAns), [5, 5]);
+  assert.equal(c.mats.MatAns.m[0][0].re, 0.5);
+  assert.ok(Math.abs(c.mats.MatAns.m[4][4].re - 1 / 3) < 1e-12);
 });

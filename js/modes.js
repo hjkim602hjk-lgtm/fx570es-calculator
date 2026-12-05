@@ -20,7 +20,7 @@
     { label: 'aX²+bX+c=0', rows: 1, cols: 3 },
     { label: 'aX³+bX²+cX+d=0', rows: 1, cols: 4 },
   ];
-  const MAT_DIMS = [[3, 3], [3, 2], [3, 1], [2, 3], [2, 2], [2, 1], [1, 3], [1, 2], [1, 1]];
+  const MAT_MAX = 5;
   const MAX_TABLE_ROWS = 30;
 
   /** 셀 표시용 짧은 숫자 */
@@ -195,8 +195,12 @@
     const cols = g.cols();
     const vis = g.visible || 4;
     const rows = g.rows();
-    let html = g.title ? `<div class="grid-title">${esc(g.title)}</div>` : '';
-    html += `<table class="grid${g.bracket ? ' bracket' : ''}">`;
+    const titleText = g.kind === 'mat'
+      ? `${g.title} ${rows}×${cols.length} [${s.cur.r + 1},${s.cur.c + 1}]`
+      : g.title;
+    let html = titleText ? `<div class="grid-title">${esc(titleText)}</div>` : '';
+    const matLg = g.kind === 'mat' && (rows >= 4 || cols.length >= 4) ? ' mat-lg' : '';
+    html += `<table class="grid${g.bracket ? ' bracket' : ''}${matLg}">`;
     if (!g.noHeader) {
       html += `<tr>${g.rowNum ? '<th></th>' : ''}${cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr>`;
     }
@@ -426,15 +430,20 @@
   };
 
   proto.matDimMenu = function matDimMenu(n) {
-    const items = MAT_DIMS.map(([r, c]) => ({
-      label: `${r}×${c}`,
-      act: () => {
-        const m = Array.from({ length: r }, () => Array.from({ length: c }, () => X.ZERO));
-        this.mats = { ...this.mats, [`Mat${n}`]: L.mat(m) };
-        this.matGrid(`Mat${n}`);
-      },
-    }));
-    this.menu(`Mat${n}(m×n) m×n?`, [items.slice(0, 6), items.slice(6)], { cols: 2, back: () => this.toEdit() });
+    const nums = Array.from({ length: MAT_MAX }, (_, i) => i + 1);
+    const pickCol = (r) => () => {
+      const cols = nums.map((c) => ({
+        label: String(c),
+        act: () => {
+          const m = Array.from({ length: r }, () => Array.from({ length: c }, () => X.ZERO));
+          this.mats = { ...this.mats, [`Mat${n}`]: L.mat(m) };
+          this.matGrid(`Mat${n}`);
+        },
+      }));
+      this.menu(`Mat${n}(${r}×n) Cols?`, [cols], { cols: 3, back: () => this.matDimMenu(n) });
+    };
+    const rows = nums.map((r) => ({ label: String(r), act: pickCol(r) }));
+    this.menu(`Mat${n}(m×n) Rows?`, [rows], { cols: 3, back: () => this.toEdit() });
   };
 
   function matGridDef(calc, name, readOnly, value) {
@@ -448,6 +457,7 @@
       readOnly,
       ansTok: 'MatAns',
       value: getM,
+      visible: MAT_MAX,
       cols: () => Array(cols).fill(''),
       rows: () => rows,
       get: (r, c) => getM().m[r][c].re,

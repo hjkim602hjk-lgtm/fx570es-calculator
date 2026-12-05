@@ -42,6 +42,9 @@
       if (cr.right > lr.right - 4) line.scrollLeft += cr.right - lr.right + 12;
       else if (cr.left < lr.left + 2) line.scrollLeft -= lr.left - cr.left + 12;
     });
+    document.querySelectorAll('#lcd-main .grid-wrap td.sel').forEach((sel) => {
+      if (sel.scrollIntoView) sel.scrollIntoView({ block: 'nearest' });
+    });
   }
 
   function render() {
@@ -212,7 +215,13 @@
       if (calc.placeCursor(p, idx)) render();
       return;
     }
-    const rowEl = e.target.closest('[data-row]') || line.querySelector('[data-row=""]');
+    const fracPart = e.target.closest('.m-num, .m-den');
+    const fracTarget = fracPart && (fracPart.querySelector(':scope > [data-empty]') || fracPart.querySelector(':scope > [data-row]'));
+    if (fracTarget && fracTarget.dataset.empty !== undefined) {
+      if (calc.placeCursor(fracTarget.dataset.empty, 0)) render();
+      return;
+    }
+    const rowEl = fracTarget || e.target.closest('[data-row]') || line.querySelector('[data-row=""]');
     if (!rowEl) return;
     const p = rowEl.dataset.row;
     const x = e.clientX;
